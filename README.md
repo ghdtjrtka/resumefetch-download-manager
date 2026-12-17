@@ -2,6 +2,15 @@
 
 An open-source browser extension for **resumable, multi-connection file downloads** on Chrome, Edge, Brave, and Firefox. It runs without a bundler or runtime npm dependencies. Built for files and media you own or have permission to download.
 
+**Free and open source. No ads or account required.**
+
+## Download v1.2.2 (test builds)
+
+- **[Chrome, Edge, Brave ZIP](https://github.com/ghdtjrtka/resumefetch-download-manager/raw/refs/heads/main/downloads/resumefetch-chromium-v1.2.2.zip)**: Unzip, enable developer mode on the extensions page, and choose **Load unpacked**.
+- **[Firefox ZIP](https://github.com/ghdtjrtka/resumefetch-download-manager/raw/refs/heads/main/downloads/resumefetch-firefox-v1.2.2.zip)**: Unzip and load `manifest.json` as a temporary add-on via `about:debugging` (Firefox 142+).
+
+These packages require manual installation. See [SHA-256 checksums](downloads/SHA256SUMS.txt). The engine tests passed; full browser testing is still pending.
+
 ## What it does
 
 - Splits compatible HTTP downloads into parallel ranges, validates response offsets and size, and backs off when the server throttles.
