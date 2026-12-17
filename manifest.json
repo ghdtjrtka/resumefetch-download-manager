@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "ResumeFetch Download Manager",
+  "version": "1.2.2",
+  "description": "Resume and accelerate file downloads, collect images, and save non-DRM media you have permission to download.",
+  "icons": {
+    "16": "src/icons/icon16.png",
+    "32": "src/icons/icon32.png",
+    "48": "src/icons/icon48.png",
+    "128": "src/icons/icon128.png"
+  },
+  "permissions": [
+    "downloads",
+    "offscreen",
+    "storage",
+    "unlimitedStorage",
+    "activeTab",
+    "scripting",
+    "webRequest",
+    "declarativeNetRequest",
+    "contextMenus"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "src/background/service-worker.js",
+    "type": "module"
+  },
+  "action": {
+    "default_icon": {
+      "16": "src/icons/icon16.png",
+      "32": "src/icons/icon32.png"
+    },
+    "default_popup": "src/ui/popup.html",
+    "default_title": "ResumeFetch Download Manager"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}

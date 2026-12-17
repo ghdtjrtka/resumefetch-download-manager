@@ -1,0 +1,11 @@
+build/
+dist/
+*.pem
+*.crx
+*.zip
+*.xpi
+.DS_Store
+Thumbs.db
+desktop.ini
+node_modules/
+web-ext-artifacts/

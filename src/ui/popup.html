@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+<!-- Thumbnails come from third-party hosts; an extension-origin Referer trips hotlink protection -->
+<meta name="referrer" content="no-referrer">
+  <title>ResumeFetch</title>
+  <link rel="stylesheet" href="./popup.css">
+</head>
+<body>
+
+  <!-- Header: title + controls row + options row -->
+  <header class="app-header">
+    <div class="header-top">
+      <span class="header-title" data-i18n="header-title">ResumeFetch</span>
+      <div class="header-controls">
+        <select id="concurrency-select" class="select" title="Range / stream connections">
+          <option value="2">2 threads</option>
+          <option value="3">3 threads</option>
+          <option value="4">4 threads</option>
+          <option value="5">5 threads</option>
+          <option value="6">6 threads</option>
+          <option value="7">7 threads</option>
+          <option value="8">8 threads</option>
+        </select>
+        <button id="btn-rescan" class="btn" type="button" data-i18n="btn-rescan">Scan</button>
+        <button id="btn-gc-opfs" class="btn" type="button" data-i18n="btn-gc-opfs">GC</button>
+      </div>
+    </div>
+    <div class="header-options">
+      <select id="lang-select" class="select lang-select" aria-label="Language">
+        <option value="ko">KO</option>
+        <option value="en">EN</option>
+      </select>
+      <label class="toggle-label">
+        <input id="chk-auto-intercept" type="checkbox">
+        <span data-i18n="lbl-auto-intercept">Auto ≥20MB</span>
+      </label>
+      <label class="toggle-label">
+        <input id="chk-use-subfolder" type="checkbox" checked>
+        <span data-i18n="lbl-subfolder">Subfolder</span>
+      </label>
+      <label class="toggle-label">
+        <input type="checkbox" id="chk-auto-popup">
+        <span data-i18n="lbl-auto-popup">Auto Popup</span>
+      </label>
+      <button id="btn-toggle-exclude-domain" class="btn btn-sm" type="button">Skip Site</button>
+    </div>
+  </header>
+
+  <!-- Tab bar: 5 equal grid columns with live count badges -->
+  <nav class="tab-bar">
+    <button class="tab-btn active" data-panel="tasks" type="button">
+      <span data-i18n="tab-tasks">Tasks</span> <span class="tab-badge" id="badge-tasks">0</span>
+    </button>
+    <button class="tab-btn" data-panel="archives" type="button">
+      <span data-i18n="tab-archives">Files</span> <span class="tab-badge" id="badge-archives">0</span>
+    </button>
+    <button class="tab-btn" data-panel="images" type="button">
+      <span data-i18n="tab-images">Images</span> <span class="tab-badge" id="badge-images">0</span>
+    </button>
+    <button class="tab-btn" data-panel="streams" type="button">
+      <span data-i18n="tab-streams">Streams</span> <span class="tab-badge" id="badge-streams">0</span>
+    </button>
+    <button class="tab-btn" data-panel="mouse" type="button">
+      <span data-i18n="tab-mouse">Mouse</span> <span class="tab-badge" id="badge-mouse">0</span>
+    </button>
+  </nav>
+
+  <!-- Firefox MV3 does not grant host permissions at install; shown only while missing -->
+  <button id="btn-grant-host-access" class="btn btn-sm" type="button" hidden>사이트 접근 허용 (Allow site access)</button>
+
+  <!-- Scrollable panel container; only the active panel shows -->
+  <main class="panel-container">
+
+    <!-- Tab 1: Tasks -->
+    <section class="tab-panel active" id="panel-tasks">
+
+      <div class="manual-box">
+        <textarea id="manual-url-input" class="textarea" rows="3" spellcheck="false"
+          data-i18n="manual-url-input" placeholder="Paste URL, {01..15} pattern, or multiple URLs (1 per line)"></textarea>
+        <div class="manual-row">
+          <input id="manual-filename-input" class="input" type="text" spellcheck="false" data-i18n="manual-filename-input" placeholder="Filename (optional)">
+          <button id="btn-manual-split" class="btn btn-primary" type="button" data-i18n="btn-manual-split">Download</button>
+          <button id="btn-clear-finished" class="btn" type="button" data-i18n="btn-clear-finished">Clear done</button>
+          <button id="btn-clear-all" class="btn btn-danger" type="button" data-i18n="btn-clear-all">Clear all</button>
+        </div>
+      </div>
+
+      <div id="task-list"></div>
+
+    </section>
+
+    <!-- Tab 2: Archives / Files -->
+    <section class="tab-panel" id="panel-archives">
+
+      <div class="pattern-box">
+        <input id="pattern-url-input" class="input" type="text" spellcheck="false"
+          data-i18n="pattern-url-input" placeholder="Pattern URL — {01..15} pads, e.g. https://cdn/f{3}.jpg">
+        <div class="toolbar-row">
+          <button id="btn-pattern-add-queue" class="btn" type="button" data-i18n="btn-pattern-add-queue">Add to queue</button>
+          <button id="btn-pattern-add-split" class="btn" type="button" data-i18n="btn-pattern-add-split">Add split</button>
+        </div>
+      </div>
+
+      <div class="toolbar-row">
+        <input type="checkbox" id="archive-select-all">
+        <label for="archive-select-all" class="filter-label" data-i18n="lbl-archive-select-all">Select all</label>
+        <select id="archive-category-filter" class="select">
+          <option value="all">All categories</option>
+          <option value="archive">Archive</option>
+          <option value="document">Document</option>
+          <option value="installer">Installer</option>
+          <option value="media">Media</option>
+          <option value="other">Other</option>
+        </select>
+        <button id="btn-archive-dl-queue" class="btn" type="button" data-i18n="btn-archive-dl-queue">DL queue</button>
+        <button id="btn-archive-dl-split" class="btn" type="button" data-i18n="btn-archive-dl-split">DL split</button>
+      </div>
+
+      <div id="archive-list"></div>
+
+    </section>
+
+    <!-- Tab 3: Images -->
+    <section class="tab-panel" id="panel-images">
+
+      <div class="toolbar-row">
+        <input id="img-min-width" class="input" type="number" min="0" value="0" data-i18n="img-min-width" placeholder="W">
+        <span class="filter-times">×</span>
+        <input id="img-min-height" class="input" type="number" min="0" value="0" data-i18n="img-min-height" placeholder="H">
+        <label class="toggle-label" for="img-include-unknown">
+          <input id="img-include-unknown" type="checkbox" checked>
+          <span data-i18n="lbl-img-include-unknown">0×0</span>
+        </label>
+        <input type="checkbox" id="img-select-all">
+        <label for="img-select-all" class="filter-label" data-i18n="lbl-img-select-all">Select all</label>
+        <button id="btn-img-dl-batch" class="btn btn-primary btn-sm" type="button" data-i18n="btn-img-dl-batch">DL batch</button>
+      </div>
+
+      <div id="image-grid"></div>
+
+    </section>
+
+    <!-- Tab 4: Streams -->
+    <section class="tab-panel" id="panel-streams">
+      <div id="stream-list"></div>
+    </section>
+
+    <!-- Tab 5: Mouse / restriction unlock -->
+    <section class="tab-panel" id="panel-mouse">
+      <div class="mouse-box">
+        <div class="mouse-hint" data-i18n="mouse-hint" id="mouse-hint">
+          Remove site-level copy / drag / right-click blocks on the active page.
+        </div>
+        <div class="toolbar-row">
+          <button id="btn-unlock-rightclick" class="btn" type="button" data-i18n="btn-unlock-rightclick">Right-click</button>
+          <button id="btn-unlock-drag" class="btn" type="button" data-i18n="btn-unlock-drag">Drag</button>
+          <button id="btn-unlock-copy" class="btn" type="button" data-i18n="btn-unlock-copy">Copy/Select</button>
+        </div>
+        <button id="btn-unlock-all" class="btn btn-primary" type="button" data-i18n="btn-unlock-all">Remove all restrictions</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer status toast -->
+  <footer class="status-footer">
+    <span id="status-toast" class="toast-info">Ready.</span>
+  </footer>
+
+  <script type="module" src="./popup.js"></script>
+</body>
+</html>
